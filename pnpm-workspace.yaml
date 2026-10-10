@@ -1,0 +1,3 @@
+minimumReleaseAgeExclude:
+  - '@warpgogol/forge@6.3.2'
+  - '@warpgogol/werkstatt-shared@0.17.0'
