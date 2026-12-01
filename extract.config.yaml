@@ -1,9 +1,10 @@
 forgePlugin: true
-# extract.config.yaml — repo-extract standalone package export for @warpgogol/werkstatt-typescript
-# Extracts packages/werkstatt-typescript from the werkstatt monorepo into a standalone public repo.
+# extract.config.yaml — repo-extract standalone package export for @warpgogol/forge-typescript
+# Extracts packages/forge-typescript from the forge monorepo into the standalone public repo
+# (the export repo keeps its historical werkstatt-typescript name per the published package metadata).
 # RFC-0889: TypeScript TurboRepo stack plugin with best-practice validators.
 
-projectDir: packages/werkstatt-typescript
+projectDir: packages/forge-typescript
 destName: werkstatt-typescript
 standalone: true
 
@@ -12,8 +13,6 @@ workspacePrefixes:
 stripScopes:
   - "@warpgogol/"
 preservePackages:
-  - "@warpgogol/werkstatt-typescript"
-  - "@warpgogol/werkstatt-shared"
   - "@warpgogol/forge"
 packageManager: pnpm
 
@@ -36,7 +35,7 @@ postProcess:
   - action: delete
     path: AGENTS.md
   - action: copy
-    from: packages/werkstatt-typescript/AGENTS.standalone.md
+    from: packages/forge-typescript/AGENTS.standalone.md
     to: AGENTS.md
   - action: delete
     path: pnpm-lock.yaml
