@@ -4,6 +4,12 @@ All notable changes to `@warpgogol/forge-typescript` are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.4] — 2026-12-02
+
+### Added
+
+- **The `typescript` stack profile ships inside the plugin** (RFC-0026) — `forge create --profile forge-typescript/typescript` scaffolds the strict TypeScript monorepo workbench shape (pnpm workspace, TS-6 pin, integration/commit gates as hook support scripts, forge.yaml declaring the plugin). The profile migrates out of the forge core artifact per DNA-16: stack knowledge is owned by its stack plugin.
+
 ## [1.0.3] — 2026-12-01
 
 ### Fixed
