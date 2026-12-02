@@ -1,0 +1,262 @@
+schema: forge/stack-profile@1
+id: typescript
+displayName: TypeScript TurboRepo
+detect:
+  anyOf:
+    - tsconfig.base.json
+workspace:
+  dirs:
+    - docs
+    - scripts
+    - tools
+    - packages
+  files:
+    - path: .vscode/extensions.json
+      content: |
+        {
+          "recommendations": [
+            "dbaeumer.vscode-eslint",
+            "esbenp.prettier-vscode",
+            "github.vscode-github-actions",
+            "mechatroner.rainbow-csv"
+          ]
+        }
+    - path: .gitignore
+      content: |
+        node_modules
+        dist
+        .turbo
+        .cache
+        operator-profile.md
+    - path: package.json
+      content: |
+        {
+          "name": "__PROJECT_NAME__",
+          "version": "0.1.0",
+          "private": true,
+          "type": "module",
+          "engines": {
+            "node": ">=24 <25"
+          },
+          "scripts": {
+            "clean": "node scripts/clean.mjs",
+            "format": "prettier --write .",
+            "format:check": "prettier --check .",
+            "test": "vitest run --passWithNoTests",
+            "upgrade-packages": "pnpm up"
+          }
+        }
+    - path: pnpm-workspace.yaml
+      content: |
+        packages:
+          - packages/*
+    - path: scripts/clean.mjs
+      content: |
+        import { readdir, rm } from "node:fs/promises";
+        import { join } from "node:path";
+        import { fileURLToPath } from "node:url";
+
+        const TARGETS = new Set(["node_modules", ".turbo", "dist", ".cache"]);
+
+        const repoRoot = join(fileURLToPath(import.meta.url), "..", "..");
+
+        async function walk(dir, toDelete) {
+          const entries = await readdir(dir, { withFileTypes: true });
+          for (const entry of entries) {
+            if (!entry.isDirectory()) continue;
+            const name = entry.name;
+            const fullPath = join(dir, name);
+            if (TARGETS.has(name)) {
+              toDelete.push(fullPath);
+              continue;
+            }
+            await walk(fullPath, toDelete);
+          }
+        }
+
+        const toDelete = [];
+        await walk(repoRoot, toDelete);
+
+        if (toDelete.length === 0) {
+          console.log("Nothing to clean.");
+          process.exit(0);
+        }
+
+        await Promise.all(toDelete.map((p) => rm(p, { recursive: true, force: true })));
+
+        for (const p of toDelete) {
+          console.log("deleted", p.replace(repoRoot + "/", ""));
+        }
+
+        console.log(`Cleaned ${toDelete.length} directories.`)
+    - path: turbo.json
+      content: |
+        {
+          "$schema": "https://turbo.build/schema.json",
+          "tasks": {
+            "build:check": {},
+            "test": {},
+            "lint": {}
+          }
+        }
+    - path: tsconfig.base.json
+      content: |
+        {
+          "compilerOptions": {
+            "target": "ES2022",
+            "module": "preserve",
+            "moduleResolution": "Bundler",
+            "strict": true,
+            "esModuleInterop": true,
+            "skipLibCheck": true,
+            "isolatedModules": true,
+            "forceConsistentCasingInFileNames": true,
+            "resolveJsonModule": true,
+            "noEmit": true,
+            "allowImportingTsExtensions": true,
+            "declaration": true,
+            "rewriteRelativeImportExtensions": true,
+            "types": ["node"]
+          }
+        }
+    - path: eslint.config.js
+      content: |
+        export default [
+          {
+            rules: {},
+          },
+        ];
+    - path: .prettierrc.mjs
+      content: |
+        export default {
+          "semi": true,
+          "singleQuote": false,
+          "trailingComma": "all",
+          "printWidth": 100,
+          "tabWidth": 2
+        };
+    - path: .gitattributes
+      content: |
+        # No LFS patterns for this stack
+    - path: scripts/check-clean-trees.sh
+      content: |
+        #!/bin/bash
+        # check-clean-trees.sh — verify all git trees are clean.
+        # Checks repo root + all nested .git directories up to 3 levels deep.
+        set -euo pipefail
+        repo_root="$(git rev-parse --show-toplevel 2>/dev/null || echo "")"
+        if [ -z "$repo_root" ]; then echo "ERROR: not inside a git repository" >&2; exit 1; fi
+        dirty=0 output=""
+        main_status="$(git -C "$repo_root" status --short 2>/dev/null || true)"
+        if [ -n "$main_status" ]; then
+          output+="DIRTY: $repo_root\n$(printf '%s\n' "$main_status" | sed 's/^/  /')\n"
+          dirty=1
+        fi
+        while IFS= read -r gitdir; do
+          nested_root="$(dirname "$gitdir")"
+          [ "$nested_root" = "$repo_root" ] && continue
+          nested_status="$(git -C "$nested_root" status --short 2>/dev/null || true)"
+          if [ -n "$nested_status" ]; then
+            output+="DIRTY: $nested_root\n$(printf '%s\n' "$nested_status" | sed 's/^/  /')\n"
+            dirty=1
+          fi
+        done < <(find "$repo_root" -maxdepth 3 -name ".git" -type d 2>/dev/null | head -20)
+        if [ "$dirty" -eq 1 ]; then
+          echo -e "$output" | head -40
+          echo "---"
+          echo "Uncommitted changes detected. Commit session-attributed changes before"
+          echo "session end; leave files you did not produce untouched and report them."
+          exit 1
+        fi
+        exit 0
+    - path: README.md
+      content: |
+        # __PROJECT_NAME__
+
+        A TypeScript TurboRepo workshop powered by the Werkstatt engine.
+
+        ## Prerequisites
+
+        - Node.js 24+
+        - pnpm 10+
+        - jq (for pre-user-prompt hook)
+        - On Windows: Git Bash or WSL (for shell scripts)
+
+        ## Setup
+
+        ### 1. Configure npm token
+
+        Edit `.npmrc` and replace `YOUR_NPM_TOKEN` with a valid npm read token.
+
+        ### 2. Install dependencies
+
+        ```sh
+        pnpm install
+        ```
+
+        ### 3. Install git guards (recommended)
+
+        Git guards prevent AI agents from running destructive git commands (`git stash`, `git reset --hard`, `git checkout --`, `git restore`, `git clean -f`):
+
+        ```sh
+        bash scripts/setup-git-guards.sh
+        ```
+
+        This installs a shell function into your shell profile (`~/.zshenv` for zsh, `~/.bashrc` for bash/Git Bash). Restart your shell or run `source scripts/git-guard.sh`.
+
+        > **Windows**: Git guards require Git Bash (included with Git for Windows). Run `bash scripts/setup-git-guards.sh` from Git Bash. If bash is not in PATH, the pre-user-prompt hook wrapper prints a one-time warning. Install `jq` via `winget install jqlang.jq` or `choco install jq`.
+
+        ### 4. Verify the workshop
+
+        ```sh
+        pnpm exec forge doctor
+        ```
+
+        ## Stack
+
+        - Engine: @warpgogol/forge
+        - Plugin: @warpgogol/forge-typescript
+        - Stack profile: typescript
+        - Skills: <!-- forge:skills-count --><!-- /forge:skills-count --> (rendered by `forge skill.doc-sync`)
+    - path: docs/correctness.yaml
+      content: |
+        # Product correctness manifest (RFC-1578, forge/correctness-manifest@1).
+        # Each entry roots a check in a requirement (req | dna | rfc-ac |
+        # fixed-input | domain), anchors it to @ai-invariant[INV-…] code
+        # markers, and lists oracles with their substrate (L0 double · L1
+        # engine · L2 runtime · L3 live). Validate with:
+        #   pnpm exec forge correctness.manifest.validate
+        # Reference: node_modules/@warpgogol/forge/docs/reference/correctness-manifest.md
+        schema: forge/correctness-manifest@1
+        entries: []
+        support: []
+        exemptions: []
+    - path: hooks/worktree-setup.sh
+      content: |
+        #!/bin/sh
+        # worktree-setup for a flow session worktree (RFC-1487, RFC-1500).
+        # cwd: the new worktree; FLOW_PRIMARY is the primary checkout.
+        set -eu
+        for env_file in "$FLOW_PRIMARY"/.env "$FLOW_PRIMARY"/.env.*; do
+          case "$env_file" in *.example) continue ;; esac
+          [ -f "$env_file" ] || continue
+          cp "$env_file" "./$(basename "$env_file")"
+        done
+        pnpm install --frozen-lockfile
+    - path: hooks/integration-gate.sh
+      content: |
+        #!/bin/sh
+        # Integration gate for flow.integrate (RFC-1487, RFC-1500).
+        # cwd: the worktree under judgment; non-zero exit refuses.
+        set -eu
+        pnpm install --frozen-lockfile
+        for script in typecheck lint test; do
+          if node -e "process.exit((require('./package.json').scripts||{})['$script'] ? 0 : 1)" 2>/dev/null; then
+            pnpm run "$script"
+          fi
+        done
+        # RFC-1579: cross-artifact correctness audit from the PRIMARY checkout's
+        # forge install — the session under judgment cannot edit or pin it away.
+        "$FLOW_PRIMARY/node_modules/.bin/forge" correctness.audit --base "$FLOW_BASE_SHA"
+install:
+  - pnpm add -wD @warpgogol/forge @warpgogol/forge-typescript typescript prettier vitest
