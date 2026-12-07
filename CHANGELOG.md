@@ -4,6 +4,12 @@ All notable changes to `@warpgogol/forge-typescript` are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.6] — 2026-12-07
+
+### Fixed
+
+- Actually ship the manifest-version synchronization promised by 1.0.5: `forge.plugin.yaml` now moves to 1.0.6 with `package.json`. The 1.0.5 artifact was cut through the stale `forge-stable` 10.13.3 binary, which predates the sync implementation, so it still carried manifest version 1.0.4.
+
 ## [1.0.5] — 2026-12-06
 
 ### Fixed
