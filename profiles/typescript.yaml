@@ -260,3 +260,14 @@ workspace:
         "$FLOW_PRIMARY/node_modules/.bin/forge" correctness.audit --base "$FLOW_BASE_SHA"
 install:
   - pnpm add -wD @warpgogol/forge @warpgogol/forge-typescript typescript prettier vitest
+
+artifacts:
+  - id: typescript
+    extensions:
+      - .ts
+      - .tsx
+    produce:
+      command: "ref(bindings.commands.produce)"
+      output: dist/
+    validate:
+      command: "ref(bindings.commands.validate)"
