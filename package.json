@@ -40,10 +40,11 @@
     "typescript": "~5.9.3",
     "typescript-eslint": "8.70.0",
     "vitest": "^5.0.0",
-    "@warpgogol/forge": "workspace:*"
+    "@warpgogol/forge": "^11.0.3"
   },
   "license": "MIT",
   "peerDependencies": {
     "@warpgogol/forge": "^10.1.0 || ^11.0.0"
-  }
+  },
+  "packageManager": "pnpm@11.20.0"
 }
