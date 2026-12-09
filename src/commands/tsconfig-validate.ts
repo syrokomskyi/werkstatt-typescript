@@ -47,6 +47,7 @@ const COUPLED_PAIRS: Array<[string, string]> = [
   ["nodenext", "nodenext"],
   ["ESNext", "Bundler"],
   ["esnext", "bundler"],
+  ["preserve", "bundler"],
 ];
 
 export const command: CommandModule = {
