@@ -6,6 +6,10 @@ node-only modules must have matching subpath exports in package.json, so consume
 opting into the root export do not transitively load node builtins in incompatible
 runtimes. Pure rule over SDK workspace port.
 </purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
 <CHANGE_SUMMARY><item>WP-5: TS-006 port.</item></CHANGE_SUMMARY>
 */
 import type { CommandModule, PluginContext } from "@warpgogol/forge/sdk";

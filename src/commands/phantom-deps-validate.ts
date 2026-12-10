@@ -5,6 +5,10 @@ ts.phantom.deps.validate (TS-003) — v10 SDK port: every external package impor
 in a package's source is declared in that package's package.json dependencies.
 Pure rule over SDK workspace port.
 </purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
 <CHANGE_SUMMARY><item>WP-5: TS-003 port.</item></CHANGE_SUMMARY>
 */
 import type { CommandModule, PluginContext } from "@warpgogol/forge/sdk";

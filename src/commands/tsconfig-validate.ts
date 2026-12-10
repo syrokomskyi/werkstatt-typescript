@@ -5,6 +5,10 @@ ts.tsconfig.validate (TS-001) — v10 SDK port: tsconfig.base.json exists with
 strict:true and consistent module/moduleResolution. Pure rule over workspace
 facts through SDK ports — no raw node imports.
 </purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
 <CHANGE_SUMMARY><item>WP-5: first v10 SDK command port.</item></CHANGE_SUMMARY>
 */
 import type { CommandModule, PluginContext } from "@warpgogol/forge/sdk";

@@ -5,6 +5,10 @@ ts.import.boundaries.validate (TS-002) — v10 SDK port: packages never import f
 apps; cross-package imports go through package names, never relative path escapes
 into sibling packages. Pure rule over SDK workspace port.
 </purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
 <CHANGE_SUMMARY><item>WP-5: TS-002 port.</item></CHANGE_SUMMARY>
 */
 import type { CommandModule, PluginContext } from "@warpgogol/forge/sdk";

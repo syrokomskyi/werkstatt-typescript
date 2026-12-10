@@ -4,6 +4,10 @@
 ts.strict.mode.validate (TS-005) — v10 SDK port: non-test source avoids `any`
 leakage markers. Pure rule over SDK workspace port.
 </purpose>
+<non-goals>
+  <item>Do not broaden this module's scope beyond its exports — sibling responsibilities live in their own modules of the same package.</item>
+</non-goals>
+</MODULE_CONTRACT>
 <CHANGE_SUMMARY><item>WP-5: TS-005 port.</item></CHANGE_SUMMARY>
 */
 import type { CommandModule } from "@warpgogol/forge/sdk";
