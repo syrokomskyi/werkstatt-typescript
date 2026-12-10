@@ -1,11 +1,11 @@
 forgePlugin: true
 # extract.config.yaml — repo-extract standalone package export for @warpgogol/forge-typescript
 # Extracts packages/forge-typescript from the forge monorepo into the standalone public repo
-# (the export repo keeps its historical werkstatt-typescript name per the published package metadata).
+# The export repo uses the current forge-typescript publication identity.
 # RFC-0889: TypeScript TurboRepo stack plugin with best-practice validators.
 
 projectDir: packages/forge-typescript
-destName: werkstatt-typescript
+destName: forge-typescript
 standalone: true
 
 workspacePrefixes:
@@ -41,7 +41,7 @@ postProcess:
     path: pnpm-lock.yaml
 
 git:
-  remote: git@github.com:syrokomskyi/werkstatt-typescript.git
+  remote: git@github.com:syrokomskyi/forge-typescript.git
   autoPush: true
   # RFC-1252/repo-extract >=1.4.0: non-fast-forward push after history
   # transfer reconciles via fetch + merge -s ours + retry. Never force-push.

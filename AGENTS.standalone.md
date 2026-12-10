@@ -1,56 +1,27 @@
-# `@warpgogol/werkstatt-typescript` — Agent Guide
+# `@warpgogol/forge-typescript` — Agent Guide
 
-Werkstatt plugin for generic TypeScript TurboRepo projects. Implements the `werkstatt/plugin@1` contract with `profileId: "typescript"`: one kernel module (typescript-checks) with six validators, no deploy adapters, no hooks, and stack invariants TS-001..006.
+Forge first-party TypeScript plugin. This repository is the standalone published mirror; the upstream source of truth lives in the Forge product monorepo at `packages/forge-typescript`.
 
-> This repository is the standalone published form of the package. Issues and PRs are welcome here; the upstream source of truth lives in the Warpgogol werkstatt monorepo.
+## Current shape
 
-## Priorities when modifying
-
-1. Preserve plugin contract compliance (`werkstatt/plugin@1`).
-2. Keep validators autonomous — no imports from `@warpgogol/werkstatt-engine` beyond kernel types.
-3. Make small, typed, and testable changes.
-4. Do not break invariants TS-001..006 or existing commands.
-
-## Structure
-
-```text
-src/
-  index.ts                       # Plugin entry — werkstattTypescriptPlugin
-  invariants/                    # TS-001..006 stack invariant declarations
-  model/workspace-model.ts       # TsWorkspaceModel — single workspace scan + AST facts
-  checks/*-validate.ts           # Six pure-rule validators (TS-001..006)
-  __tests__/
-```
-
-Validators are pure rules: each `src/checks/*-validate.ts` exports `create*Command()` built via `defineTsCheck({ name, contract, rules, reads, check })`. `check(model)` consumes `TsWorkspaceModel` facts only — no file I/O inside rules.
-
-## Invariants
-
-| ID | Check | Rule |
-| --- | --- | --- |
-| TS-001 | `ts.tsconfig.validate` | tsconfig.base.json exists, `strict: true`, consistent moduleResolution/target |
-| TS-002 | `ts.import.boundaries.validate` | No packages→apps import boundary violations |
-| TS-003 | `ts.phantom.deps.validate` | No imports undeclared in package.json |
-| TS-004 | `ts.package.exports.validate` | exports entries point to existing files |
-| TS-005 | `ts.strict.mode.validate` | Non-test source follows strict-mode conventions |
-| TS-006 | `ts.barrel.validate` | Barrels do not re-export Node-only modules without subpath exports |
+- `forge.plugin.yaml` declares the `forge-typescript` plugin, the `typescript` stack profile, and six compiled command modules under `dist/commands/`.
+- `src/index.ts` is intentionally a scaffold export; it is not a Werkstatt plugin entry point.
+- `src/commands/*.ts` are Forge SDK command ports. They receive a `PluginContext` and should use its workspace/process ports rather than raw ambient filesystem or process access.
+- `profiles/typescript.yaml` is the stack-profile source shipped by the plugin.
 
 ## Rules
 
-- Validators are standalone kernel commands — do not add deploy adapters or hooks; the hook list is closed.
-- `tsconfig.json` is JSONC — parse via the TypeScript API (`ts.parseConfigFileTextToJson`), never `JSON.parse`.
-- `package.json` `exports` supports `*` wildcards — expand patterns against existing files, never treat them as literals.
-- `module: "NodeNext"` + `moduleResolution: "NodeNext"` is a coupled pair — consistency checks must treat identical values as consistent.
-- Use `execFile()`, not `exec()`, for external binaries.
-- No `any`, no `@ts-ignore`; use existing dependency versions — do not add deps the task does not need.
+- Do not reintroduce Werkstatt-engine coupling or `werkstatt/plugin@1` assumptions; this package is being rewritten for the Forge plugin SDK.
+- Keep commands small, typed, and deterministic. Preserve the TS-001..006 rule ids unless an explicit migration changes them.
+- `tsconfig.json` is JSONC — parse it with comment/trailing-comma tolerance, never as strict JSON.
+- Treat `module: "NodeNext"` with `moduleResolution: "NodeNext"` as a consistent coupled pair.
+- Do not add dependencies unless the task requires them.
 
-## Commands
+## Verification
 
 ```bash
-pnpm install
-pnpm run typecheck   # tsc --noEmit
-pnpm run lint
-pnpm run test        # vitest run
+pnpm run typecheck
+pnpm run build
 ```
 
-Run all three before finishing a change; state environment failures explicitly instead of claiming green.
+The current `lint` and `test` scripts are placeholders (`echo lint-pending` / `echo tests-pending`). Do not present them as meaningful verification until real lint/test coverage is restored.
