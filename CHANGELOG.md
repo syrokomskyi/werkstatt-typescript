@@ -4,6 +4,13 @@ All notable changes to `@warpgogol/forge-typescript` are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.9] — 2026-12-11
+
+### Fixed
+
+- Completed the publication identity migration to `syrokomskyi/forge-typescript`: extraction destination/remote, package repository metadata, description, license, and packaged operator documentation now consistently name the Forge plugin identity. The GitHub mirror rename is operator-controlled migration evidence and preserves the existing history and `NPM_TOKEN` secret.
+- Compass contract metadata was completed on the ported command modules; no validator behavior change.
+
 ## [1.0.8] — 2026-12-09
 
 ### Fixed
