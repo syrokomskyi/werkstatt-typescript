@@ -1,8 +1,8 @@
-# @warpgogol/werkstatt-typescript
+# @warpgogol/forge-typescript
 
 [Українська](README.uk.md) | English
 
-Werkstatt plugin for generic TypeScript TurboRepo projects. Implements `werkstatt/plugin@1` with `profileId: "typescript"`.
+Forge first-party TypeScript stack plugin: the `forge-typescript/typescript` stack profile plus six TypeScript governance validators for Forge-controlled workspaces.
 
 > Engineered at [Warpgogol](https://warpgogol.com) · Released as open source. <!-- pkg-health-12: domain name, not a command -->
 
@@ -10,106 +10,65 @@ Werkstatt plugin for generic TypeScript TurboRepo projects. Implements `werkstat
 
 ## What this package does
 
-This is a **stack plugin** for the [Werkstatt](https://github.com/syrokomskyi/werkstatt) engine. It provides six best-practice validators for TypeScript monorepo projects using Turborepo and pnpm: <!-- pkg-health-12: domain name, not a command -->
+This package is a Forge plugin, not a standalone runtime and not the old Werkstatt plugin. Forge loads it through `forge.plugin.yaml` when a project declares the plugin in its governed dependency closure.
 
-- **tsconfig validation** — strict mode, consistent moduleResolution and target across workspace packages
-- **Import boundary enforcement** — no packages-to-apps import violations
-- **Phantom dependency detection** — all imported packages must be declared in package.json
-- **Package exports validation** — package.json exports entries point to existing files
-- **Strict mode conventions** — no unescaped `any`, explicit return types on exported functions, no unjustified `@ts-ignore`
-- **Barrel export safety** — barrel files do not re-export Node-only modules without subpath exports
+It ships:
 
-You don't use this package on its own — it is loaded by the Werkstatt engine when you create a project with the `typescript` profile.
+- the `forge-typescript/typescript` stack profile for new TypeScript workspaces;
+- six compiled Forge SDK command modules implementing the TS-001..006 validators;
+- the plugin manifest consumed by the Forge plugin loader.
 
 ---
 
 ## Installation
 
-This package is installed as a devDependency alongside the Werkstatt engine:
+Install it together with Forge in a governed workspace:
 
 ```sh
-pnpm add -D @warpgogol/werkstatt @warpgogol/werkstatt-typescript
+pnpm add -D @warpgogol/forge @warpgogol/forge-typescript
 ```
 
-> **Note for agents:** When scaffolding a new project with `forge create --profile typescript`, always install the engine and this plugin after the scaffold completes. The `forge.yaml` bindings reference commands from these packages, and they will fail if the packages are not installed.
+A typical `forge.yaml` declares the npm plugin package:
 
----
+```yaml
+plugins:
+  - "@warpgogol/forge-typescript"
+```
 
-## How it fits into the Werkstatt ecosystem
+For a new project, prefer the profile-qualified creation path instead of hand-assembling the workspace:
 
-| Package | Role |
-| --- | --- |
-| `@warpgogol/forge` | Governance layer — skills, RFC/ADR workflows, CLI, project scaffolding |
-| `@warpgogol/werkstatt` | Runtime engine — missions, releases, deployment, certification, Bordbuch |
-| `@warpgogol/werkstatt-shared` | Shared infrastructure — checks, integration, ontology, passport |
-| `@warpgogol/werkstatt-typescript` | **This package** — TypeScript stack plugin with best-practice validators |
-
-**Forge** creates the project and sets up governance. **Werkstatt** manages the lifecycle (missions, releases, deployment). **This plugin** provides TypeScript-specific validators that the engine calls during the check gate.
+```sh
+mkdir my-ts-project
+cd my-ts-project
+pnpm dlx @warpgogol/forge@latest create --in-place --profile forge-typescript/typescript
+```
 
 ---
 
 ## Validators
 
-The plugin registers 6 kernel commands:
-
 | Command | Invariant | What it checks |
 | --- | --- | --- |
-| `ts.tsconfig.validate` | TS-001 | tsconfig.base.json exists with `strict: true` and consistent `moduleResolution`/`target` across packages |
-| `ts.import.boundaries.validate` | TS-002 | No packages-to-apps import boundary violations |
-| `ts.phantom.deps.validate` | TS-003 | No phantom dependencies — all imports declared in package.json |
-| `ts.package.exports.validate` | TS-004 | package.json exports entries point to existing files |
-| `ts.strict.mode.validate` | TS-005 | Non-test source follows strict-mode conventions (no unescaped `any`, explicit return types, no unjustified `@ts-ignore`) |
-| `ts.barrel.validate` | TS-006 | Barrel exports do not re-export Node-only modules without subpath exports |
+| `ts.tsconfig.validate` | TS-001 | `tsconfig.base.json` exists with strict compiler settings and a consistent module/module-resolution pairing |
+| `ts.import.boundaries.validate` | TS-002 | workspace import boundaries are not crossed in the forbidden direction |
+| `ts.phantom.deps.validate` | TS-003 | imported packages are declared in the owning package metadata |
+| `ts.package.exports.validate` | TS-004 | package export entries resolve to real files |
+| `ts.strict.mode.validate` | TS-005 | non-test source follows strict-mode conventions |
+| `ts.barrel.validate` | TS-006 | barrel exports do not expose Node-only modules without explicit subpath exports |
 
-Validators are standalone kernel commands, not pipeline-integrated. They can be run individually or as part of a check gate.
+In a business control plane these product-shaped commands are executed through the root-owned Forge runtime with an explicit product target, for example:
+
+```sh
+forge ts.tsconfig.validate --product <product-id> --json
+```
+
+Inside a session-mode product checkout, run the same command through the product's governed Forge invocation without `--product`.
 
 ---
 
 ## Stack profile
 
-| Profile | Project type | First workspace | Use case |
-| --- | --- | --- | --- |
-| `typescript` | TypeScript library | — | Generic TypeScript TurboRepo monorepo with best-practice validators |
-
-Create a new TypeScript project:
-
-```sh
-mkdir my-ts-project
-cd my-ts-project
-pnpm dlx @warpgogol/forge@latest create --in-place --profile typescript
-```
-
----
-
-## Path conventions
-
-| Path                   | Value          |
-| ---------------------- | -------------- |
-| Content directory      | `src`          |
-| Distribution directory | `dist`         |
-| Entry points           | `src/index.ts` |
-
----
-
-## Programmatic API
-
-```ts
-import { werkstattTypescriptPlugin } from "@warpgogol/werkstatt-typescript";
-
-// Register the plugin with the Werkstatt engine
-engine.registerPlugin(werkstattTypescriptPlugin);
-```
-
-The plugin exports a single `WerkstattPlugin` object with `profileId: "typescript"`. The engine discovers it automatically when the package is installed.
-
-### Subpath exports
-
-| Export | What it provides |
-| --- | --- |
-| `@warpgogol/werkstatt-typescript` | Plugin entry point (`werkstattTypescriptPlugin`) |
-| `@warpgogol/werkstatt-typescript/paths` | TypeScript path conventions |
-| `@warpgogol/werkstatt-typescript/invariants` | TS-001..006 invariant declarations |
-| `@warpgogol/werkstatt-typescript/checks/module` | Kernel module with validator registrations |
+`forge-typescript/typescript` scaffolds a strict TypeScript monorepo workbench shape: pnpm workspace, strict compiler baseline, validation bindings, and governance hooks owned by Forge. The exact resolved plugin version is recorded by `forge create`; steady-state resolution then comes from the consumer's own lockfile.
 
 ---
 
@@ -117,66 +76,28 @@ The plugin exports a single `WerkstattPlugin` object with `profileId: "typescrip
 
 ```text
 src/
-  index.ts                          # Plugin entry — werkstattTypescriptPlugin
-  paths/
-    typescript-paths.ts             # TypeScript path conventions
-  invariants/
-    typescript-invariants.ts        # TS-001..006 stack invariant declarations
-  checks/
-    module.ts                       # typescript-checks module registration
-    diagnostic-helpers.ts           # Shared diagnostic/summary helpers for validators
-    tsconfig-validate.ts            # ts.tsconfig.validate (TS-001)
-    import-boundaries-validate.ts   # ts.import.boundaries.validate (TS-002)
-    phantom-deps-validate.ts        # ts.phantom.deps.validate (TS-003)
-    package-exports-validate.ts     # ts.package.exports.validate (TS-004)
-    strict-mode-validate.ts         # ts.strict.mode.validate (TS-005)
-    barrel-validate.ts              # ts.barrel.validate (TS-006)
-  __tests__/
-    plugin-entry.test.ts            # Plugin entry point tests
-    validators.test.ts              # Validator unit tests
+  index.ts                         # intentionally small scaffold export
+  commands/
+    tsconfig-validate.ts           # ts.tsconfig.validate (TS-001)
+    import-boundaries-validate.ts  # ts.import.boundaries.validate (TS-002)
+    phantom-deps-validate.ts       # ts.phantom.deps.validate (TS-003)
+    package-exports-validate.ts    # ts.package.exports.validate (TS-004)
+    strict-mode-validate.ts        # ts.strict.mode.validate (TS-005)
+    barrel-validate.ts             # ts.barrel.validate (TS-006)
+profiles/
+  typescript.yaml                  # stack-profile source
+forge.plugin.yaml                  # Forge plugin manifest
 ```
 
-## Architectural constraints
-
-- No imports from `@warpgogol/werkstatt-site` or any other stack plugin.
-- No imports from the engine package beyond plugin contract types and kernel types.
-- No deploy adapters — deployment is workspace infrastructure.
-- No new engine hooks — the hook list is closed at five.
-- Use `execFile()` not `exec()` for external binary invocation (DNA-89).
-- Validators are standalone kernel commands, not pipeline-integrated.
+The command modules use the Forge plugin SDK context and its workspace/process ports. They do not reintroduce Werkstatt-engine coupling or the retired `werkstatt/plugin@1` contract.
 
 ---
 
-## Publishing to npm
+## Repository and publication
 
-This package is published to the npm registry as `@warpgogol/werkstatt-typescript`. Publishing is automated via GitHub Actions CI.
+The canonical source lives in the Forge product monorepo under `packages/forge-typescript`. This standalone repository is the governed publication mirror generated by repo-extract. Do not edit generated mirror content as source authority.
 
-### How it works
-
-1. The source lives in the [warpgogol/werkstatt](https://github.com/syrokomskyi/werkstatt) monorepo under `packages/werkstatt-typescript/`.
-2. [`@warpgogol/repo-extract`](https://github.com/syrokomskyi/repo-extract) extracts the package into the standalone [syrokomskyi/werkstatt-typescript](https://github.com/syrokomskyi/werkstatt-typescript) repository, flattening it to repo root and stripping workspace dependencies.
-3. The generated GitHub Actions CI workflow runs on every push to `main`: lint → typecheck → build → test → `npm publish --provenance --access public`.
-4. The `NPM_TOKEN` secret must be set in the [repository settings](https://github.com/syrokomskyi/werkstatt-typescript/settings/secrets/actions).
-
-### Triggering a new release
-
-From the werkstatt monorepo root:
-
-```sh
-# 1. Bump the version in packages/werkstatt-typescript/package.json
-# 2. Run the extraction (extracts + commits + pushes to github.com:syrokomskyi/werkstatt-typescript.git)
-pnpm exec repo-extract --config packages/werkstatt-typescript/extract.config.yaml --verbose
-
-# 3. CI picks up the push and publishes to npm automatically
-```
-
-After CI completes, verify the new version on [npmjs.com/package/@warpgogol/werkstatt-typescript](https://www.npmjs.com/package/@warpgogol/werkstatt-typescript).
-
----
-
-## RFC
-
-- **RFC-0889** — Add werkstatt-typescript plugin (TypeScript TurboRepo stack with best-practice validators).
+GitHub Actions CI builds, typechecks, and publishes the package with npm provenance. The publication repository is [syrokomskyi/forge-typescript](https://github.com/syrokomskyi/forge-typescript); the historical `werkstatt-typescript` name remains only as redirected GitHub history.
 
 ---
 

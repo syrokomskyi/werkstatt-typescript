@@ -6,10 +6,10 @@
   "engines": {
     "node": ">=24"
   },
-  "description": "Forge first-party TypeScript stack plugin (scaffold — v9 implementation in git history, v10 rewrite at program WP-5).",
+  "description": "Forge first-party TypeScript stack plugin with TS-001..006 validators and the typescript stack profile.",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/syrokomskyi/werkstatt-typescript.git"
+    "url": "git+https://github.com/syrokomskyi/forge-typescript.git"
   },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -42,7 +42,7 @@
     "vitest": "^5.0.0",
     "@warpgogol/forge": "workspace:*"
   },
-  "license": "MIT",
+  "license": "Apache-2.0",
   "peerDependencies": {
     "@warpgogol/forge": "^10.1.0 || ^11.0.0"
   }
