@@ -1,6 +1,6 @@
 # `@warpgogol/forge-typescript` — Agent Guide
 
-Forge first-party TypeScript plugin. The current package is an RFC-1648 Forge SDK scaffold; the older Werkstatt implementation exists only as imported git history/provenance.
+Forge first-party TypeScript plugin. This repository is the standalone published mirror; the upstream source of truth lives in the Forge product monorepo at `packages/forge-typescript`.
 
 ## Current shape
 
